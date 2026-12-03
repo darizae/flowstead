@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiClient } from "../lib/api/client";
@@ -141,14 +141,15 @@ describe("Plants navigation", () => {
       "data-marisma-mode",
       "light",
     );
-    expect(screen.getByRole("button", { name: /Alpha Plant/ })).toHaveClass(
-      "plant-row",
-    );
+    const plantRow = within(
+      screen.getByRole("region", { name: "Plant list" }),
+    ).getByRole("button", { name: /Alpha Plant/ });
+    expect(plantRow).toHaveClass("plant-row");
     expect(screen.getByRole("link", { name: "Plants" })).toHaveAttribute(
       "aria-current",
       "page",
     );
-    await userEvent.click(screen.getByRole("button", { name: /Alpha Plant/ }));
+    await userEvent.click(plantRow);
     expect(
       await screen.findByRole("heading", { name: "Measurement history" }),
     ).toBeInTheDocument();

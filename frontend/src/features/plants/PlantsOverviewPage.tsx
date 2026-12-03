@@ -4,6 +4,7 @@ import type { ApiError, PlantSummary } from "../../lib/api/types";
 import { LoadingState, RetryButton } from "../../shared/components/Status";
 import { PlantListRow } from "./components";
 import { MockPlantMap } from "./MockPlantMap";
+import { LivePlantMapPreview, canPreviewFlorida } from "./LivePlantMapPreview";
 import "./plantsOverview.css";
 
 const PlantMap = lazy(() =>
@@ -34,6 +35,11 @@ export function PlantsOverviewPage({
   const current = Math.min(page, pageCount);
   const start = (current - 1) * PAGE_SIZE;
   const visible = plants.slice(start, start + PAGE_SIZE);
+  const mapPreview = mock ? (
+    <MockPlantMap plants={plants} onSelect={onSelect} />
+  ) : canPreviewFlorida(plants) ? (
+    <LivePlantMapPreview plants={plants} onSelect={onSelect} />
+  ) : undefined;
   return (
     <>
       <PageHeading
@@ -112,21 +118,13 @@ export function PlantsOverviewPage({
             </div>
             <Suspense
               fallback={
-                mock ? (
-                  <MockPlantMap plants={plants} onSelect={onSelect} />
-                ) : (
-                  <p className="small-muted">Preparing map…</p>
-                )
+                mapPreview ?? <p className="small-muted">Preparing map…</p>
               }
             >
               <PlantMap
                 plants={plants}
                 onSelect={onSelect}
-                fallback={
-                  mock ? (
-                    <MockPlantMap plants={plants} onSelect={onSelect} />
-                  ) : undefined
-                }
+                fallback={mapPreview}
               />
             </Suspense>
           </Card>

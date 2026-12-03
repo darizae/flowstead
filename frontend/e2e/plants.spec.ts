@@ -136,8 +136,10 @@ test('UI-M8-MAP E2E-M12-MAP deterministic style failure keeps API list fallback 
   await page.goto('/plants');
   const payload = await (await listResponsePromise).json() as { plants: Array<{ plant_id: string }> };
   await expect(page.locator('.plant-row')).toHaveCount(payload.plants.length);
-  await expect(page.getByTestId('map-fallback')).toContainText('Map unavailable');
-  await expect(page.locator('.plant-marker')).toHaveCount(0);
+  await expect(page.getByTestId('live-geographic-map')).toBeVisible();
+  await expect(page.locator('.live-map-pin')).toHaveCount(payload.plants.length);
+  const markerIds = await page.locator('.live-map-pin').evaluateAll((pins) => pins.map(pin => pin.getAttribute('data-plant-id')));
+  expect(markerIds.sort()).toEqual(payload.plants.map(plant => plant.plant_id).sort());
 });
 
 test('UI-M8-MAP E2E-M12-MAP deterministic WebGL failure keeps API list fallback usable', async ({ page }) => {
@@ -148,8 +150,10 @@ test('UI-M8-MAP E2E-M12-MAP deterministic WebGL failure keeps API list fallback 
   await page.goto('/plants');
   const payload = await (await listResponsePromise).json() as { plants: Array<{ plant_id: string }> };
   await expect(page.locator('.plant-row')).toHaveCount(payload.plants.length);
-  await expect(page.getByTestId('map-fallback')).toContainText('Map unavailable');
-  await expect(page.locator('.plant-marker')).toHaveCount(0);
+  await expect(page.getByTestId('live-geographic-map')).toBeVisible();
+  await expect(page.locator('.live-map-pin')).toHaveCount(payload.plants.length);
+  const markerIds = await page.locator('.live-map-pin').evaluateAll((pins) => pins.map(pin => pin.getAttribute('data-plant-id')));
+  expect(markerIds.sort()).toEqual(payload.plants.map(plant => plant.plant_id).sort());
 });
 
 test('UI-M12-ALL E2E-M12-PATH API outage has a useful retry and recovers without stale data', async ({ page }) => {

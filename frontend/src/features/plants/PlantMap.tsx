@@ -66,19 +66,15 @@ export function PlantMap({ plants, onSelect, fallback }: PlantMapProps) {
         zoom: 6,
       });
       map = createdMap;
-      let styleLoaded = false;
       createdMap.once("load", () => {
         if (failed) return;
-        styleLoaded = true;
         window.clearTimeout(timeout);
         setReady(true);
       });
-      createdMap.on("error", () => {
-        if (!styleLoaded) failMap();
-      });
-      // Some failed style requests never fire a MapLibre error. Keep the
-      // geographic preview usable instead of leaving a blank map indefinitely.
-      if (hasFallback) timeout = window.setTimeout(failMap, 12_000);
+      // Individual tiles, glyphs or transient style requests may fail while the
+      // rest of the map is still usable. Give MapLibre a bounded chance to load;
+      // the local geographic preview remains usable during this interval.
+      timeout = window.setTimeout(failMap, 20_000);
       const bounds = new maplibregl.LngLatBounds();
       for (const plant of plants) {
         const button = document.createElement("button");
@@ -111,16 +107,14 @@ export function PlantMap({ plants, onSelect, fallback }: PlantMapProps) {
   if (hasFallback) {
     return (
       <div className="map-with-preview" data-testid="map-with-preview">
-        {!unavailable && (
-          <div
-            className="real-map"
-            ref={mapNode}
-            role="region"
-            aria-label="Map of visible Plants"
-            aria-hidden={!ready}
-            inert={!ready}
-          />
-        )}
+        <div
+          className="real-map"
+          ref={mapNode}
+          role="region"
+          aria-label="Map of visible Plants"
+          aria-hidden={!ready || unavailable}
+          inert={!ready || unavailable}
+        />
         {(!ready || unavailable) && (
           <div className="map-preview-overlay">{fallback}</div>
         )}
