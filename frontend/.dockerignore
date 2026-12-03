@@ -1,0 +1,30 @@
+# Build context must be frontend/. Default deny all untracked/local files.
+**
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!tsconfig.json
+!tsconfig.*.json
+!vite.config.ts
+!vitest.config.ts
+!playwright.config.ts
+!index.html
+!src/
+!src/**
+!public/
+!public/**
+!e2e/
+!e2e/**
+!scripts/
+!scripts/validate-hosted-build.mjs
+!nginx.conf
+!Dockerfile
+# Never include credentials or local environment files, even in allowed trees.
+**/.env*
+**/.npmrc
+**/.git
+**/*.pem
+**/*.key
+**/*.p12
+**/node_modules
+**/dist
