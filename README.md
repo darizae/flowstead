@@ -75,7 +75,7 @@ API). It requires loopback `DATABASE_URL`/`NATS_URL` access and fails safely whe
 ### Frontend dependencies and security checks
 
 The React/Vite frontend uses **pnpm 11.1.3**, pinned in `frontend/package.json`,
-with **Node 26.13.1** pinned in `frontend/.node-version`. If pnpm is not yet
+with **Node 26.15.1** pinned in `frontend/.node-version`. If pnpm is not yet
 installed, bootstrap it once with `npm install --global pnpm@11.1.3` (not from
 inside the project). Run the following from
 the repository root (or `cd frontend` and omit `--dir frontend`):
